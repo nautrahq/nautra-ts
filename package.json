@@ -37,7 +37,7 @@
     }
   },
   "scripts": {
-    "build": "rm -rf dist && tsc && mkdir -p dist/host && cp src/host/*.mjs src/host/kernel.wasm dist/host/",
+    "build": "node scripts/build.mjs",
     "test": "npm run build && node --test test/node.test.mjs test/browser.test.mjs",
     "test:browser": "node --test test/browser.test.mjs",
     "prepack": "npm run build",
