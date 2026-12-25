@@ -5,8 +5,8 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { NautraBox, NautraError, directory, file, memory } from "@nautra/sdk";
-import { isPublic } from "../dist/node/connect.js";
+import { AddressRefused, NautraBox, NautraError, directory, file, memory } from "@nautra/sdk";
+import { connect, isPublic } from "../dist/node/connect.js";
 
 const image = { layers: [file(new URL("fixtures/probe.tar", import.meta.url))] };
 const code = (c) => (e) => e instanceof NautraError && e.code === c;
@@ -123,10 +123,13 @@ test("hears every answer, whenever it comes", async (t) => {
 
 test("a granted name does not lead to this machine", async (t) => {
   const port = await answerer(t);
+  await assert.rejects(connect({ host: "localhost", port }), AddressRefused);
+  (await connect({ host: "localhost", port, address: "127.0.0.1" })).close(); // unless the address is written out
+  // In the box localhost is the box, and not every system resolves another name to itself: this one is said to.
   const refused = [];
-  const r = await new NautraBox({ image, network: [`localhost.localdomain.localhost:${port}`] }).run(["/bin/probe", "dial", `localhost.localdomain.localhost:${port}`], { onRefusal: (x) => refused.push(x) });
-  assert.equal(r.exitCode, 1);
-  assert.deepEqual(refused.map((x) => x.kind), ["address"]);
+  const box = new NautraBox({ image, network: [`inward.example:${port}`], connect: (to) => connect({ ...to, host: "localhost" }) });
+  assert.equal((await box.run(["/bin/probe", "dial", `inward.example:${port}`], { onRefusal: (x) => refused.push(x) })).exitCode, 1);
+  assert.deepEqual(refused, [{ kind: "address", host: "inward.example", port }]);
 });
 
 test("knows which addresses are public", () => {
