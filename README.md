@@ -48,6 +48,6 @@ A page cannot open TCP connections. A box with a `network` in the browser theref
 
 `npm test` builds and tests in Node.js and in the installed Chrome.
 
-`src/host` holds Nautra's kernel and its JavaScript host, built from the commit in `src/host/COMMIT`, with the change in `nautra.patch`, which is not in Nautra yet. `scripts/update-host.sh [COMMIT]` makes them again.
+`src/host` holds Nautra's kernel and its JavaScript host, built from the commit in `src/host/COMMIT` and otherwise unchanged. `scripts/update-host.sh [COMMIT]` makes them again.
 
 Licensed under Apache-2.0, see `LICENSE` and `NOTICE`.

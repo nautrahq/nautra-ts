@@ -11,6 +11,5 @@ git -C "$work" fetch -q --depth 1 https://github.com/nautrahq/nautra "$commit"
 git -C "$work" checkout -q FETCH_HEAD
 (cd "$work" && bash scripts/install-almide.sh)
 (cd "$work/kernel" && ../.tools/almide/almide build src/main.almd --target wasm --allow-incomplete-verification -o "$work/kernel.wasm")
-patch -s "$work/playground/nautra.mjs" "$to/nautra.patch"
 cp "$work"/playground/{nautra,sealed,shelf}.mjs "$work/kernel.wasm" "$to/"
 git -C "$work" rev-parse HEAD > "$to/COMMIT"
