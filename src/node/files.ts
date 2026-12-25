@@ -28,6 +28,8 @@ export function file(path: string | URL): LayerSource {
   };
 }
 
+const PASSING = /^\.nautra-[0-9a-f-]{36}$/; // a file until it is whole
+
 /** A directory of this machine. Symbolic links in it are neither shown to the box nor followed. */
 export function directory(root: string): Store {
   // Where a path goes, once nothing on the way to it is a link.
@@ -48,6 +50,7 @@ export function directory(root: string): Store {
       const all = new Map<string, Uint8Array | null>();
       const walk = async (under: string) => {
         for (const e of await readdir(join(root, under), { withFileTypes: true })) {
+          if (!under && PASSING.test(e.name)) { await rm(join(root, e.name), { force: true }); continue; } // left by an application that was ended as it wrote
           const path = under ? `${under}/${e.name}` : e.name;
           if (e.isDirectory()) { all.set(path, null); await walk(path); }
           else if (e.isFile()) all.set(path, new Uint8Array(await readFile(join(root, path))));
