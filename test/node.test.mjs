@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, symlink } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -86,7 +87,11 @@ test("storage never leaves its directory", async (t) => {
   await symlink(outside, join(d, "sub"));
   for (const path of ["../out", "a/../../out", "/out", "sub/out"]) await assert.rejects(store.write(path, x));
   await assert.rejects(store.remove("sub/out"));
-  assert.equal((await store.load()).size, 0);
+  // a file that was being written when its application ended is no file of the box
+  await writeFile(join(d, `.nautra-${randomUUID()}`), "half");
+  await writeFile(join(d, ".nautra-mine"), "whole");
+  assert.deepEqual([...(await store.load()).keys()], [".nautra-mine"]);
+  assert.deepEqual((await readdir(d)).sort(), [".nautra-mine", "sub"]);
   assert.deepEqual(await readdir(outside), []);
   // and the program's owner is told that what it wrote was not kept
   const box = new NautraBox({ image, storage: { store, guestPath: "/data" } });
@@ -129,7 +134,8 @@ test("a granted name does not lead to this machine", async (t) => {
   const refused = [];
   const box = new NautraBox({ image, network: [`inward.example:${port}`], connect: (to) => connect({ ...to, host: "localhost" }) });
   assert.equal((await box.run(["/bin/probe", "dial", `inward.example:${port}`], { onRefusal: (x) => refused.push(x) })).exitCode, 1);
-  assert.deepEqual(refused, [{ kind: "address", host: "inward.example", port }]);
+  assert.deepEqual(refused, [{ kind: "address", host: "inward.example", port, address: refused[0].address }]);
+  assert.ok(["127.0.0.1", "::1"].includes(refused[0].address));
 });
 
 test("knows which addresses are public", () => {

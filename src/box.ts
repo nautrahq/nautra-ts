@@ -72,6 +72,8 @@ export interface Refusal {
   readonly kind: "name" | "port" | "address" | "connection" | "datagram";
   readonly host: string;
   readonly port: number;
+  /** Where the name led, if that is why. */
+  readonly address?: string;
 }
 
 export interface RunResult {
@@ -100,7 +102,9 @@ export class NautraError extends Error {
 }
 
 /** Thrown by a {@link Connect} for a name that leads to an address it may not reach. */
-export class AddressRefused extends Error {}
+export class AddressRefused extends Error {
+  constructor(message: string, readonly address?: string) { super(message); }
+}
 
 export interface Host {
   post(m: ToWorker): void;
@@ -353,7 +357,7 @@ export class Process {
         let c: Connection;
         try { c = await this.#setup.connect(to); }
         catch (e) {
-          if (e instanceof AddressRefused && !this.#ended) this.#onRefusal?.({ kind: "address", host, port: a.port });
+          if (e instanceof AddressRefused && !this.#ended) this.#onRefusal?.({ kind: "address", host, port: a.port, ...(e.address === undefined ? {} : { address: e.address }) });
           throw e;
         }
         if (this.#ended) { c.close(); throw new Error("ended"); }

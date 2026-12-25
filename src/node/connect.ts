@@ -30,7 +30,7 @@ export const connect: Connect = async ({ host, port, address }) => {
   else {
     const found = (await lookup(host, { all: true })).map((a) => a.address);
     addresses = found.filter(isPublic);
-    if (found.length && !addresses.length) throw new AddressRefused(`${host} leads to ${found.join(", ")}, which is not public`);
+    if (found.length && !addresses.length) throw new AddressRefused(`${host} leads to ${found.join(", ")}, which is not public`, found[0]);
   }
   let last: unknown = new Error(`${host} has no address`);
   for (const a of addresses) {
