@@ -1,0 +1,51 @@
+{
+  "name": "@nautra/sdk",
+  "version": "0.1.0",
+  "description": "Run Linux programs inside a JavaScript application, with exactly what you grant them.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nautrahq/nautra-ts.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "deno": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      },
+      "bun": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      },
+      "node": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      },
+      "default": {
+        "types": "./dist/browser.d.ts",
+        "default": "./dist/browser.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc && mkdir -p dist/host && cp src/host/*.mjs src/host/kernel.wasm dist/host/",
+    "test": "npm run build && node --test test/node.test.mjs test/browser.test.mjs",
+    "test:browser": "node --test test/browser.test.mjs",
+    "prepack": "npm run build",
+    "test:node": "node --test test/node.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}
