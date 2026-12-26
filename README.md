@@ -48,6 +48,8 @@ A page cannot open TCP connections. A box with a `network` in the browser theref
 
 `npm test` builds and tests in Node.js and in the installed Chrome.
 
+To release, set the version in `package.json` and push the tag `vX.Y.Z`. `.github/workflows/release.yml` tests, packs and, once a person has approved it, publishes to npm.
+
 `src/host` holds Nautra's kernel and its JavaScript host, built from the commit in `src/host/COMMIT` and otherwise unchanged. `scripts/update-host.sh [COMMIT]` makes them again.
 
 Licensed under Apache-2.0, see `LICENSE` and `NOTICE`.
