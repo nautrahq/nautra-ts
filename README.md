@@ -2,7 +2,9 @@
 
 Run Linux programs (arm64) inside a JavaScript application with [Nautra](https://github.com/nautrahq/nautra), with exactly what you grant them. In Node.js, Deno, Bun and the browser. The same box as [NautraKit](https://github.com/nautrahq/nautra-swift) for iPhone apps.
 
-**Pre-release.** It is not on npm yet: build it with `npm ci && npm run build`.
+`npm install @nautra/sdk`
+
+**Pre-release.** What it offers may still change from one version to the next.
 
 ```ts
 import { NautraBox, directory, file } from "@nautra/sdk";
